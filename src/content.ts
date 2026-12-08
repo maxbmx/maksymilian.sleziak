@@ -292,6 +292,13 @@ export const personal = {
   photoAlt: "Maksymilian Śleziak w kasku rowerowym i okularach na leśnym szlaku w deszczu",
 };
 
+// Cytat na środku strony, odsłaniany przy przewijaniu (Motto.astro).
+export const motto = {
+  label: "Cytat",
+  quote: "Sukces polega na przechodzeniu od porażki do porażki bez utraty entuzjazmu.",
+  author: "Winston Churchill",
+};
+
 export const contactSection = {
   heading: "Porozmawiajmy o Twoim e-commerce",
   // Krótka zachęta pod nagłówkiem. null = brak.
