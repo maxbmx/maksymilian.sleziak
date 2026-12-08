@@ -25,7 +25,9 @@ export default defineConfig({
   webServer: process.env.BASE_URL
     ? undefined
     : {
-        command: "npx astro preview --port 4322",
+        // --ignore-lock: serwer na jeden przebieg, w pierwszym planie (Astro 7.4.10+ samo przenosi
+        // podgląd w tło, gdy wykryje agenta AI, a wtedy Playwright traci proces).
+        command: "npx astro preview --port 4322 --ignore-lock",
         url: TEST_URL,
         reuseExistingServer: !process.env.CI,
       },
