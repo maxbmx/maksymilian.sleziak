@@ -14,6 +14,7 @@
   --c-cream: #f9f8f4;
   --c-text: #111111;
   --c-muted: #5e5b52;
+  --c-motto-dim: #cfccc2; /* jeszcze nieodsłonięty tekst cytatu (Motto.astro) */
   --c-link-line: #e2ddca;
   --c-link-line-hover: #bfb8a0; /* podkreślenie linku po najechaniu: lekko ciemniejsze */
   --c-accent: #fbcf2b;
