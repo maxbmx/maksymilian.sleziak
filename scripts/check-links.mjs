@@ -9,6 +9,7 @@ import { join } from "node:path";
 const external = process.argv.includes("--external");
 const files = ["dist/index.html", "dist/404.html"];
 const errors = [];
+const warnings = [];
 const externalUrls = new Set();
 
 for (const file of files) {
@@ -20,7 +21,7 @@ for (const file of files) {
     ...[...html.matchAll(/\ssrcset="([^"]+)"/g)].flatMap((m) =>
       m[1].split(",").map((s) => s.trim().split(/\s+/)[0]),
     ),
-  ];
+  ].map((ref) => ref.replaceAll("&amp;", "&"));
 
   for (const ref of refs) {
     if (ref.startsWith("#")) {
@@ -47,15 +48,23 @@ for (const file of files) {
 if (external) {
   for (const url of externalUrls) {
     try {
-      const res = await fetch(url, { method: "GET", redirect: "follow" });
-      // LinkedIn blokuje roboty (status 999) – traktujemy jako działający.
-      if (res.status >= 400 && res.status !== 999)
-        errors.push(`zewnętrzny link ${url}: ${res.status}`);
+      const res = await fetch(url, {
+        method: "GET",
+        redirect: "follow",
+        headers: { "User-Agent": "Mozilla/5.0 (compatible; link-check)" },
+      });
+      // LinkedIn (999) i zapory WAF (403, np. dla adresów IP GitHub Actions) blokują roboty:
+      // to nie znaczy, że link jest zepsuty, więc tylko ostrzegamy.
+      if (res.status === 999 || res.status === 403)
+        warnings.push(`zewnętrzny link ${url}: ${res.status} (blokada robotów)`);
+      else if (res.status >= 400) errors.push(`zewnętrzny link ${url}: ${res.status}`);
     } catch (e) {
       errors.push(`zewnętrzny link ${url}: ${e.message}`);
     }
   }
 }
+
+if (warnings.length) console.warn("⚠ Ostrzeżenia:\n" + warnings.map((w) => "  - " + w).join("\n"));
 
 if (errors.length) {
   console.error("✗ Problemy z linkami:\n" + errors.map((e) => "  - " + e).join("\n"));

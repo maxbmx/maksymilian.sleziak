@@ -10,7 +10,8 @@ for (const width of widths) {
   test(`wygląd ${width} px`, async ({ page }, testInfo) => {
     const name = `home-${width}.png`;
     test.skip(
-      testInfo.config.updateSnapshots === "missing" && !existsSync(testInfo.snapshotPath(name)),
+      !["all", "changed"].includes(testInfo.config.updateSnapshots) &&
+        !existsSync(testInfo.snapshotPath(name)),
       `brak wzorców dla systemu ${process.platform}`,
     );
     await page.emulateMedia({ reducedMotion: "reduce" });

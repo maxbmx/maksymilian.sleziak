@@ -10,6 +10,7 @@ export default defineConfig(
       "dist/",
       ".astro/",
       ".claude/",
+      ".agents/",
       "node_modules/",
       "test-results/",
       "playwright-report/",
