@@ -20,7 +20,7 @@ export const site = {
   locale: "pl_PL",
   title: "Maksymilian Śleziak, współzałożyciel Ageno | AI w e-commerce",
   description:
-    "Maksymilian Śleziak (Sleziak), współzałożyciel Ageno z Bielska-Białej. Prowadzę firmę, która od 15 lat buduje e-commerce B2B i B2C, a dziś wdraża AI w sprzedaży internetowej.",
+    "Maksymilian Śleziak (Sleziak), współzałożyciel Ageno z Bielska-Białej. Prowadzę firmę, która od 2010 roku buduje e-commerce B2B i B2C, a dziś wdraża AI w sprzedaży internetowej.",
   // Nazwa strony w danych strukturalnych (ProfilePage).
   profileName: "Maksymilian Śleziak, strona osobista",
   ogImage: "/og.jpg",
@@ -65,6 +65,7 @@ export const company = {
 export const contact = {
   email: "maksymilian.sleziak@ageno.pl",
   linkedin: "https://www.linkedin.com/in/maksymiliansleziak/",
+  x: "https://x.com/maxbmx",
   // Adres, do którego prowadzą przyciski „Umówmy rozmowę” i „Umów rozmowę”.
   calendarUrl: "https://ageno.pl/kontakt",
 };
@@ -86,16 +87,15 @@ export const header = {
 export const hero = {
   // Nadtytuł nad imieniem i nazwiskiem (osobny akapit, poza <h1>). Hero.astro łamie go
   // tylko po kropkach środkowych, a kropka nie zaczyna wiersza.
-  eyebrow: "E-COMMERCE · TECHNOLOGIA · AI · BIZNES",
+  eyebrow: "WSPÓŁZAŁOŻYCIEL AGENO · E-COMMERCE I AI",
   // Akapit pod nazwiskiem to lead i specialties. Lead jest też opisem osoby w JSON-LD (schema.ts).
-  lead: "Przedsiębiorca, współzałożyciel Ageno. Od 2010 roku rozwijam software house specjalizujący się w zaawansowanych platformach B2B i B2C.",
-  specialties:
-    "Pomagam firmom wykorzystywać technologię, automatyzację i AI do zwiększania sprzedaży, poprawy efektywności i rozwoju biznesu.",
+  lead: "Od 2010 roku współprowadzę Ageno, software house, który buduje sklepy B2B i B2C na Magento i Pimcore.",
+  specialties: "Pomagam ocenić, gdzie AI w sklepie się opłaci, i wdrożyć je z policzalnym celem.",
   // Krótka lista z żółtymi znacznikami pod tekstem.
   highlights: [
-    "Łączenie perspektywy zarządu i zespołu technologicznego od strategii do wdrożenia.",
-    "Technologia dla największych takich jak Martes Sport, Eurofirany.",
-    "Ponad 15 lat doświadczenia współtwórca Ageno.",
+    "Łączę perspektywę zarządu i zespołu technologicznego, od strategii do wdrożenia.",
+    "Z Martes Sport pracujemy od 2012 roku, z Henry Schein od 2019.",
+    "Jeśli AI się u Ciebie nie opłaci, powiem to na pierwszym spotkaniu.",
   ],
   cta: "Umówmy rozmowę",
   proof: "Ponad 90% naszych nowych projektów pochodzi z poleceń.",
@@ -106,9 +106,9 @@ export const numbers = {
   // Nazwa sekcji dla czytników ekranu (sekcja nie ma widocznego nagłówka).
   label: "Ageno w liczbach",
   items: [
-    { value: "15 lat", label: "w e-commerce, od 2010 roku" },
+    { value: "16 lat", label: "w e-commerce, od 2010 roku" },
     { value: "ok. 35 osób", label: "w zespole Ageno" },
-    { value: "ponad 90%", label: "nowych projektów z poleceń" },
+    { value: "24 godziny", label: "zamiast 7 dni: realizacja zamówienia w Martes Sport" },
   ],
 };
 
@@ -132,7 +132,7 @@ export const clients = {
 export const letter = {
   heading: "Dlaczego AI",
   paragraphs: [
-    "Przez 15 lat widziałem, jak e-commerce zmienia się co kilka lat: nowe platformy, nowe kanały, nowe oczekiwania klientów. AI to największa z tych zmian, ale też najłatwiej na niej przepalić budżet.",
+    "Od 2010 roku widzę, jak e-commerce zmienia się co kilka lat: nowe platformy, nowe kanały, nowe oczekiwania klientów. AI to największa z tych zmian, ale też najłatwiej na niej przepalić budżet.",
     "Dlatego w Ageno podchodzimy do AI jak do każdego innego wdrożenia. Zaczynamy od problemu biznesowego i liczby, którą chcemy poprawić. Jeśli AI w danym miejscu się nie opłaca, powiemy to wprost.",
     "Dobrym pierwszym krokiem są dane produktowe. ChatGPT, Claude i Gemini polecą tylko tę ofertę, którą potrafią odczytać. Audyt danych produktowych i ich uporządkowanie zajmuje kilka tygodni i przydaje się także wtedy, gdy na kolejne wdrożenia AI jest jeszcze za wcześnie.",
   ],
@@ -178,7 +178,7 @@ export const ai = {
     result: "Wynik",
   },
   advantage:
-    "AI wdrażamy w systemach, które znamy od 15 lat, czyli w Magento i Pimcore. Ageno ma status Adobe Solution Partner.",
+    "AI wdrażamy w systemach, które znamy od lat, czyli w Magento i Pimcore. Ageno ma status Adobe Solution Partner.",
 };
 
 export const about = {
@@ -295,8 +295,8 @@ export const personal = {
 // Cytat na środku strony, odsłaniany przy przewijaniu (Motto.astro).
 export const motto = {
   label: "Cytat",
-  quote: "Sukces polega na przechodzeniu od porażki do porażki bez utraty entuzjazmu.",
-  author: "Winston Churchill",
+  quote: "Jeśli AI się nie opłaca, powiem to wprost.",
+  author: "Maksymilian Śleziak",
 };
 
 export const contactSection = {
@@ -309,6 +309,8 @@ export const contactSection = {
     email: "E-mail",
     linkedin: "LinkedIn",
     linkedinLink: "Profil na LinkedIn",
+    // Nazwa ikonki X dla czytników ekranu i w dymku (na stronie widać samą ikonę).
+    xLink: "Profil na X",
     company: "Firma",
   },
 };

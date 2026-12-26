@@ -8,8 +8,8 @@ import Button from "./Button.astro";
 import T from "./T.astro";
 
 // Nadtytuł łamie się po kropkach środkowych: twarda spacja przed „·” nie pozwala
-// kropce zacząć nowego wiersza.
-const eyebrow = hero.eyebrow.replaceAll(" · ", "\u00a0· ");
+// kropce zacząć nowego wiersza, a łącznik nierozdzielający trzyma razem „E-COMMERCE”.
+const eyebrow = hero.eyebrow.replaceAll(" · ", "\u00a0· ").replaceAll("-", "\u2011");
 ---
 
 <section class="hero" aria-labelledby="hero-heading" data-grid="32y">
