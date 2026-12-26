@@ -295,8 +295,8 @@ export const personal = {
 // Cytat na środku strony, odsłaniany przy przewijaniu (Motto.astro).
 export const motto = {
   label: "Cytat",
-  quote: "Jeśli AI się nie opłaca, powiem to wprost.",
-  author: "Maksymilian Śleziak",
+  quote: "Dobry plan konsekwentnie wykonany dzisiaj jest lepszy niż idealny plan wykonany jutro.",
+  author: "George Patton",
 };
 
 export const contactSection = {
@@ -307,11 +307,11 @@ export const contactSection = {
   cta: "Umów rozmowę",
   labels: {
     email: "E-mail",
-    linkedin: "LinkedIn",
-    linkedinLink: "Profil na LinkedIn",
-    // Nazwa ikonki X dla czytników ekranu i w dymku (na stronie widać samą ikonę).
-    xLink: "Profil na X",
     company: "Firma",
+    // Nazwy ikon dla czytników ekranu i w dymku (na stronie widać same ikony).
+    profiles: "Profile w mediach społecznościowych",
+    linkedinLink: "Profil na LinkedIn",
+    xLink: "Profil na X",
   },
 };
 
