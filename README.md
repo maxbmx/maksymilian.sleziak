@@ -12,7 +12,7 @@ Zaczynał jako projektant UX/UI i frontend developer. Wcześniej tworzył projek
 
 ## Ageno w skrócie
 
-- 15 lat w e-commerce, od 2010 roku
+- 16 lat w e-commerce, od 2010 roku
 - zespół ok. 35 specjalistów
 - ponad 90% nowych projektów z poleceń
 - status Adobe Solution Partner

@@ -71,7 +71,13 @@ import { motto } from "../content";
         background-repeat: no-repeat;
         -webkit-background-clip: text;
         background-clip: text;
-        animation: motto-reveal linear both;
+        /*
+         * Bez skrótu „animation”: minifikator (Lightning CSS) dokleja do niego animation-timeline,
+         * a przeglądarka odrzuca taki zapis w całości i tekst zostaje szary.
+         */
+        animation-name: motto-reveal;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
         animation-timeline: --motto;
         animation-range: entry 100% contain 50%;
       }

@@ -23,6 +23,7 @@ export function withUtm(url: string, placement: Placement) {
 export const contactLinks = {
   email: email && `mailto:${email}`,
   linkedin: filled(contact.linkedin),
+  x: filled(contact.x),
 };
 
 /** Adres przycisku rozmowy z oznaczeniem miejsca kliknięcia. null = adres nieuzupełniony. */
