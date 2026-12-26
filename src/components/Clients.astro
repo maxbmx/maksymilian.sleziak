@@ -38,12 +38,13 @@ const items = clients.items.map(({ name, logo }) => ({ name, logo: logo ? getLog
 
 <style>
   /*
-   * Pas logotypów bez tła. Każda ramka ma proporcję pliku, 3:2, i wymiary z siatki:
-   * 144 × 96 px w jednej kolumnie strony, 288 × 192 px (9 × 6 kratek) od 768 px.
-   * Ramki stoją przy krawędziach kontenera, a wolne miejsce dzieli się po równo między
-   * nie, zawsze w pełnych kratkach:
-   *   1120 px: 3 w rzędzie, odstęp 128 px      928 px: 3 w rzędzie, odstęp 32 px
-   *    736 px: 2 w rzędzie, odstęp 160 px      telefon: 2 w rzędzie, odstęp W − 288 px
+   * Pas logotypów bez tła. Każda ramka ma proporcję pliku, 3:2, i wymiary z siatki 8 px.
+   * Dwie kolumny tylko na telefonie, dalej zawsze trzy. Skrajne ramki stoją przy
+   * krawędziach kontenera, a wolne miejsce dzieli się po równo (W = szerokość kontenera):
+   *   W do 352 px:    2 × 144 px              W 384 i 416 px: 2 × 192 px
+   *   W 448–544 px:   3 × 144 px, odstęp 8–56 px
+   *   W 736 px:       3 × 240 px, odstęp 8 px
+   *   W 928 i 1120 px: 3 × 288 px, odstęp 32 i 128 px
    * Rzędy stykają się; odstęp między znakami daje margines wbudowany w pliki.
    */
   .clients {
@@ -83,16 +84,28 @@ const items = clients.items.map(({ name, logo }) => ({ name, logo: logo ? getLog
     text-align: center;
   }
 
+  @container page (min-width: 26rem) {
+    .clients {
+      --frame-w: 12rem;
+    }
+  }
+
+  @container page (min-width: 30rem) {
+    .clients {
+      --frame-w: 9rem;
+      grid-template-columns: repeat(3, var(--frame-w));
+    }
+  }
+
   @container page (min-width: 48rem) {
     .clients {
-      --frame-w: 18rem;
-      --frame-h: 12rem;
+      --frame-w: 15rem;
     }
   }
 
   @container page (min-width: 62rem) {
     .clients {
-      grid-template-columns: repeat(3, var(--frame-w));
+      --frame-w: 18rem;
     }
   }
 </style>
