@@ -3,6 +3,7 @@ import "../styles/global.css";
 import { analytics, person, site } from "../content";
 import { buildSchema } from "../lib/schema";
 import snapScript from "../scripts/snap.js?raw";
+import trailsScript from "../scripts/trails.js?raw";
 
 interface Props {
   title?: string;
@@ -25,8 +26,10 @@ const beacon =
 const canonical = new URL(Astro.url.pathname, site.url).href;
 const ogImage = new URL(site.ogImage, site.url).href;
 const schema = buildSchema(ogImage);
-// Skrypt trafia do strony bez komentarza nagłówkowego (mniej bajtów, stały hash w CSP).
-const snap = snapScript.replace(/\/\*[\s\S]*?\*\//, "").trim();
+// Skrypty trafiają do strony bez komentarza nagłówkowego (mniej bajtów, stały hash w CSP).
+const inline = (script: string) => script.replace(/\/\*[\s\S]*?\*\//, "").trim();
+const snap = inline(snapScript);
+const trails = inline(trailsScript);
 ---
 
 <!doctype html>
@@ -83,10 +86,12 @@ const snap = snapScript.replace(/\/\*[\s\S]*?\*\//, "").trim();
       <span id="siatka" hidden></span>
     </div>
     <!--
-      Jedyny własny skrypt strony: dopasowuje wysokości bloków do siatki 32 px. Wstawiony w treść
-      (bez osobnego pliku); jego hash jest w public/_headers, pilnuje tego scripts/check-csp.mjs.
+      Własne skrypty strony: snap dopasowuje wysokości bloków do siatki 32 px, trails rysuje linie
+      za kursorem. Wstawione w treść (bez osobnych plików); ich hashe są w public/_headers,
+      pilnuje tego scripts/check-csp.mjs.
     -->
     <script is:inline set:html={snap} />
+    <script is:inline set:html={trails} />
     <!--
       Cloudflare Web Analytics (bez cookies), tylko na produkcji. Adresy skryptu i zapytań
       są dopuszczone w CSP w public/_headers (script-src i connect-src).

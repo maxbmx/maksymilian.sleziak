@@ -110,6 +110,9 @@
 
   /* Widoczna siatka w tle: ledwo widoczny błękit, jak kratka w zeszycie. */
   --grid-line: rgb(70 130 220 / 0.1);
+  --grid-trail: rgb(
+    70 130 220 / 0.35
+  ); /* linie za kursorem i fala po kliknięciu (scripts/trails.js) */
   --grid-debug-8: rgb(255 0 80 / 0.07);
   --grid-debug-32: rgb(255 0 80 / 0.3);
   --grid-debug-axis: rgb(0 110 255 / 0.8);
@@ -304,6 +307,17 @@ a:hover {
 
 .page::after {
   display: none;
+}
+
+/* Linie za kursorem i fala po kliknięciu: nad kratką, pod treścią. Płótno dodaje scripts/trails.js. */
+.grid-trails {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  max-width: none;
+  color: var(--grid-trail);
+  pointer-events: none;
 }
 
 .container {

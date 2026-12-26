@@ -1,11 +1,11 @@
 /*
- * Strona ma jeden skrypt wstawiony w treść (src/scripts/snap.js). Polityka CSP w public/_headers
- * dopuszcza go po hashu. Ten skrypt sprawdza po buildzie, że hash się zgadza.
- * Poza nim CSP dopuszcza tylko Cloudflare Web Analytics: skrypt z ANALYTICS_SCRIPT
+ * Strona ma skrypty wstawione w treść (src/scripts/snap.js i trails.js). Polityka CSP
+ * w public/_headers dopuszcza je po hashu. Ten skrypt sprawdza po buildzie, że hashe się zgadzają.
+ * Poza nimi CSP dopuszcza tylko Cloudflare Web Analytics: skrypt z ANALYTICS_SCRIPT
  * i zapytania do ANALYTICS_CONNECT (włączane tokenem w src/content.ts).
  *
  *   node scripts/check-csp.mjs          sprawdza dist/ i kończy błędem przy różnicy
- *   node scripts/check-csp.mjs --write  wpisuje aktualny hash do public/_headers
+ *   node scripts/check-csp.mjs --write  wpisuje aktualne hashe do public/_headers
  */
 import { createHash } from "node:crypto";
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
@@ -51,7 +51,7 @@ if (connect !== `'self' ${ANALYTICS_CONNECT}`) {
 }
 
 if (current === expected) {
-  console.log(`CSP: script-src zgodne z treścią strony (${hashes.size} skrypt inline).`);
+  console.log(`CSP: script-src zgodne z treścią strony (skrypty inline: ${hashes.size}).`);
 } else if (write) {
   writeFileSync(HEADERS, headers.replace(/script-src [^;]*;/, `script-src ${expected};`));
   console.log(`CSP: zapisano script-src ${expected} w ${HEADERS}. Zbuduj stronę ponownie.`);
