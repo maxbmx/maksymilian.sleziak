@@ -12,10 +12,11 @@
   if (!page || !container) return;
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
   const STEP_MS = 85;
-  const FADE_MS = 1300;
+  const FADE_MS = 1800;
+  const LINE = 2;
   const MAX_TRAILS = 70;
-  const WAVE_MS = 1100;
-  const WAVE_CELLS = 6;
+  const WAVE_MS = 1500;
+  const WAVE_CELLS = 10;
   const MAX_WAVES = 4;
   let canvas, ctx, color;
   let trails = [];
@@ -82,8 +83,8 @@
       ctx.globalAlpha = alpha;
       const left = offset + x * module;
       const up = y * module - top;
-      if (isRow) ctx.fillRect(left, up, piece * module, 1);
-      else ctx.fillRect(Math.round(left * dpr) / dpr, up, 1, piece * module);
+      if (isRow) ctx.fillRect(left, up, piece * module, LINE);
+      else ctx.fillRect(Math.round(left * dpr) / dpr, up, LINE, piece * module);
     };
     const fromX = Math.floor(wave.x - reach);
     const fromY = Math.floor(wave.y - reach);
@@ -131,8 +132,8 @@
         const x = Math.round((offset + points[i][0] * module) * dpr) / dpr;
         const y = points[i][1] * module - top;
         ctx.globalAlpha = power * fade * fade * (0.2 + 0.8 * (s / head) ** 1.5);
-        if (points[i + 1][1] < points[i][1]) ctx.fillRect(x, y - along - size, 1, size);
-        else ctx.fillRect(x + along, y, size, 1);
+        if (points[i + 1][1] < points[i][1]) ctx.fillRect(x, y - along - size, LINE, size);
+        else ctx.fillRect(x + along, y, size, LINE);
       }
     }
     waves = waves.filter((wave) => now - wave.start < WAVE_MS);
@@ -152,7 +153,7 @@
       if (`${x},${y}` === lastCell) return;
       lastCell = `${x},${y}`;
       lastTime = now;
-      grow(x, y, 5 + Math.floor(Math.random() * 5), now, 0, true);
+      grow(x, y, 7 + Math.floor(Math.random() * 6), now, 0, true);
       run();
     },
     { passive: true },

@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 // Wejście elementów przy przewijaniu (.rise w global.css, Numbers.astro, Personal.astro).
 const animated = ".tile, .area, .principles li, .number dd span, .personal-photo img";
 
-// Ustawia dolną krawędź elementu na dole okna, czyli w chwili, gdy cały jest już na ekranie.
+// Ustawia dolną krawędź elementu na dole okna; extra przewija dalej o tyle pikseli.
 const bringIn = async (page: Page, selector: string, index: number, extra = 0) => {
   await page
     .locator(selector)
@@ -31,7 +31,9 @@ const state = (page: Page, selector: string, index: number) =>
     });
 
 for (const width of [360, 768, 1280]) {
-  test(`${width} px: element w całości na ekranie jest w pełni widoczny`, async ({ page }) => {
+  test(`${width} px: element jest w pełni widoczny, zanim dojdzie do środka ekranu`, async ({
+    page,
+  }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
@@ -40,7 +42,8 @@ for (const width of [360, 768, 1280]) {
       const count = await page.locator(selector).count();
       expect(count).toBeGreaterThan(0);
       for (let i = 0; i < count; i++) {
-        await bringIn(page, selector, i, 1);
+        // Dolna krawędź 42% wysokości okna (900 px) nad jego dołem.
+        await bringIn(page, selector, i, 379);
         expect(await state(page, target, i), `${selector} ${i}`).toEqual({ opacity: 1, shift: 0 });
       }
     }
@@ -51,7 +54,7 @@ for (const width of [360, 768, 1280]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
     const shifts = new Set<number>();
-    for (let extra = -200; extra <= 400; extra += 10) {
+    for (let extra = -200; extra <= 450; extra += 10) {
       await bringIn(page, ".personal-photo", 0, extra);
       const { shift } = await state(page, ".personal-photo picture", 0);
       expect(shift % 32).toBe(0);
@@ -68,8 +71,8 @@ test("elementy poniżej ekranu czekają na przewinięcie", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/");
-  expect(await state(page, ".tile", 0)).toEqual({ opacity: 0, shift: 24 });
-  expect(await state(page, ".area", 0)).toEqual({ opacity: 0, shift: 8 });
+  expect(await state(page, ".tile", 0)).toEqual({ opacity: 0, shift: 64 });
+  expect(await state(page, ".area", 0)).toEqual({ opacity: 0, shift: 48 });
 });
 
 test("przy ograniczonym ruchu wszystko jest od razu widoczne", async ({ page }) => {

@@ -71,11 +71,11 @@ const items = clients.items.map(({ name, logo }) => ({ name, logo: logo ? getLog
    * dochodzi do nich po kolei, a w rzędzie każda następna kolumna rusza trochę później.
    */
   .tile {
-    --rise: var(--s-3);
+    --rise: var(--s-8);
   }
 
   .tile:nth-child(2n) {
-    --rise-delay: 20%;
+    --rise-delay: 5%;
   }
 
   /*
@@ -113,11 +113,11 @@ const items = clients.items.map(({ name, logo }) => ({ name, logo: logo ? getLog
     }
 
     .tile:nth-child(3n + 2) {
-      --rise-delay: 20%;
+      --rise-delay: 5%;
     }
 
     .tile:nth-child(3n) {
-      --rise-delay: 40%;
+      --rise-delay: 10%;
     }
   }
 
