@@ -1,5 +1,5 @@
 /*
-  Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'none'; script-src 'self' 'sha256-lMGm6NL2ILsUu7MmmPIVhNa++3UFZPPncAV3pwWnK+c=' 'sha256-QBuapK2ZQAdL2U0wag7ru6PtWi0CUQw00oO2UGiRpXs=' https://static.cloudflareinsights.com; connect-src 'self' https://cloudflareinsights.com; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; object-src 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'none'; script-src 'self' 'sha256-lMGm6NL2ILsUu7MmmPIVhNa++3UFZPPncAV3pwWnK+c=' 'sha256-xV81MWgzHMJ+T0/5alD3kquhTLVjdpfwL5lABly1Qqg=' https://static.cloudflareinsights.com; connect-src 'self' https://cloudflareinsights.com; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; object-src 'none'; upgrade-insecure-requests
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
