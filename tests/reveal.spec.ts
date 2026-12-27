@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 // Wejście elementów przy przewijaniu (scripts/reveal.js, .rise w global.css).
 const revealed = ".rise, .number, .personal-photo";
-const moving = ".rise, .number dd span, .personal-photo picture, .personal-photo img";
+const moving = ".rise, .number dd span, .personal-photo picture";
 
 const open = async (page: Page, width: number, reducedMotion: "reduce" | "no-preference") => {
   await page.emulateMedia({ reducedMotion });
@@ -19,11 +19,12 @@ const unfinished = (page: Page) =>
           const { top, bottom } = box.getBoundingClientRect();
           return bottom > 0 && top < window.innerHeight;
         })
-        .flatMap((box) => [box, ...box.querySelectorAll<HTMLElement>("dd span, picture, img")])
+        .flatMap((box) => [box, ...box.querySelectorAll<HTMLElement>("dd span, picture")])
         .filter((el) => el.matches(parts!))
         .filter((el) => {
-          const { opacity, transform } = getComputedStyle(el);
-          return opacity !== "1" || (transform !== "none" && !new DOMMatrix(transform).isIdentity);
+          const { opacity, transform, clipPath } = getComputedStyle(el);
+          const isMoved = transform !== "none" && !new DOMMatrix(transform).isIdentity;
+          return opacity !== "1" || clipPath !== "none" || isMoved;
         })
         .map((el) => `${el.tagName}.${el.className}`),
     [revealed, moving],
@@ -38,36 +39,47 @@ for (const width of [360, 768, 1280]) {
     for (let top = 0; top < height; top += 410) {
       await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), top);
       await expect
-        .poll(() => unfinished(page), { message: `przewinięcie ${top} px`, timeout: 3000 })
+        .poll(() => unfinished(page), { message: `przewinięcie ${top} px`, timeout: 5000 })
         .toEqual([]);
     }
     await expect(page.locator(".is-waiting")).toHaveCount(0);
   });
 
-  test(`${width} px: zdjęcie odsłania się pełnymi kratkami i stoi w miejscu`, async ({ page }) => {
+  test(`${width} px: zdjęcie składa się z kratek od dołu do góry`, async ({ page }) => {
     await open(page, width, "no-preference");
-    const frames = await page.locator(".personal-photo").evaluate(async (figure) => {
-      const shift = (el: Element) => {
-        const { transform } = getComputedStyle(el);
-        return transform === "none" ? 0 : Math.round(new DOMMatrix(transform).m42 * 10) / 10;
-      };
-      const picture = figure.querySelector("picture")!;
-      const img = figure.querySelector("img")!;
-      const seen: [number, number][] = [];
-      figure.scrollIntoView({ block: "center", behavior: "instant" });
-      const end = performance.now() + 1500;
-      while (performance.now() < end) {
-        seen.push([shift(picture), shift(img)]);
-        await new Promise(requestAnimationFrame);
-      }
-      return seen;
-    });
-    for (const [picture, img] of frames) {
-      expect(picture % 32).toBe(0);
-      expect(picture + img).toBe(0);
-    }
-    expect(new Set(frames.map(([picture]) => picture)).size).toBeGreaterThan(3);
-    expect(frames.at(-1)).toEqual([0, 0]);
+    const { paths, clipAtEnd, rows, total } = await page
+      .locator(".personal-photo")
+      .evaluate(async (figure) => {
+        const picture = figure.querySelector("picture")!;
+        const seen: string[] = [];
+        figure.scrollIntoView({ block: "center", behavior: "instant" });
+        const end = performance.now() + 3500;
+        while (performance.now() < end) {
+          if (picture.style.clipPath) seen.push(picture.style.clipPath);
+          await new Promise(requestAnimationFrame);
+        }
+        const [columns, lines] = [picture.clientWidth / 32, picture.clientHeight / 32];
+        const clip = getComputedStyle(picture).clipPath;
+        return { paths: seen, clipAtEnd: clip, rows: lines, total: columns * lines };
+      });
+    const frames = paths.map((path) =>
+      [...path.matchAll(/M\s*(\d+)[ ,]+(\d+)\s*h/g)].map(([, x, y]) => [Number(x), Number(y)]),
+    );
+    // Kratki tylko przybywają, leżą na siatce, a na końcu widać całe zdjęcie.
+    const counts = frames.map((squares) => squares.length);
+    expect(counts).toEqual([...counts].sort((a, b) => a - b));
+    expect(new Set(counts).size).toBeGreaterThan(10);
+    expect(frames.flat(2).every((value) => value % 32 === 0)).toBe(true);
+    expect(clipAtEnd).toBe("none");
+    // W połowie dół jest gęstszy niż góra, a granica jest nieregularna.
+    const half = frames.find((squares) => squares.length >= total / 2)!;
+    const perRow = Array.from(
+      { length: rows },
+      (_, row) => half.filter(([, y]) => y === row * 32).length,
+    );
+    expect(perRow.at(-1)).toBe(total / rows);
+    expect(perRow[0]).toBeLessThan(total / rows / 2);
+    expect(perRow.filter((n) => n > 0 && n < total / rows).length).toBeGreaterThan(1);
   });
 }
 
