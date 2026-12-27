@@ -7,4 +7,6 @@
     "directory": "./dist/",
     "not_found_handling": "404-page",
   },
+  // Podglądy PR-ów (npx wrangler preview) wymagają tego bloku, nawet pustego.
+  "previews": {},
 }
