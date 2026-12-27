@@ -7,7 +7,9 @@ import { numbers } from "../content";
     {numbers.items.map((item) => (
       <div class="number" data-snap data-grid="32">
         <dt>{item.label}</dt>
-        <dd>{item.value}</dd>
+        <dd>
+          <span>{item.value}</span>
+        </dd>
       </div>
     ))}
   </dl>
@@ -60,6 +62,47 @@ import { numbers } from "../content";
 
     dt {
       grid-row: 2;
+    }
+  }
+
+  /*
+   * Liczba wysuwa się od dołu zza krawędzi swojego wiersza, gdy pas wjeżdża na ekran.
+   * Obok siebie kolumny ruszają po kolei. Animowany jest tylko transform (zob. .rise).
+   */
+  @supports (animation-timeline: view()) {
+    @media screen and (prefers-reduced-motion: no-preference) {
+      .number {
+        view-timeline: --number block;
+      }
+
+      dd {
+        overflow: clip;
+      }
+
+      dd span {
+        display: block;
+        animation-name: number-reveal;
+        animation-timing-function: ease-out;
+        animation-fill-mode: both;
+        animation-timeline: --number;
+        animation-range: entry var(--delay, 30%) entry calc(50% + var(--delay, 30%));
+      }
+
+      @container page (min-width: 48rem) {
+        .number:nth-child(2) {
+          --delay: 40%;
+        }
+
+        .number:nth-child(3) {
+          --delay: 50%;
+        }
+      }
+    }
+  }
+
+  @keyframes number-reveal {
+    from {
+      transform: translateY(100%);
     }
   }
 </style>

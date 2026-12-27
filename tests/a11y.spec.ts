@@ -9,7 +9,8 @@ type AxePage = ConstructorParameters<typeof AxeBuilder>[0]["page"];
 // Strona ma jeden wygląd (bez trybu ciemnego), ale sprawdzamy ją przy obu ustawieniach systemu.
 for (const colorScheme of ["light", "dark"] as const) {
   test(`dostępność (axe) – system w trybie ${colorScheme}`, async ({ page }) => {
-    await page.emulateMedia({ colorScheme });
+    // Bez animacji przewijania: axe pomija tekst jeszcze nieodsłonięty (opacity: 0).
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
     await page.goto("/");
     const results = await new AxeBuilder({ page: page as unknown as AxePage })
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"])
