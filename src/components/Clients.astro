@@ -16,7 +16,7 @@ const items = clients.items.map(({ name, logo }) => ({ name, logo: logo ? getLog
       </h2>
       <ul class="clients" role="list" data-snap data-grid="32">
         {items.map(({ name, logo }) => (
-          <li class="tile" data-grid="8">
+          <li class="tile rise" data-grid="8">
             {logo ? (
               <img
                 src={logo.src}
@@ -67,6 +67,18 @@ const items = clients.items.map(({ name, logo }) => ({ name, logo: logo ? getLog
   }
 
   /*
+   * Fala po przekątnej (.rise w global.css): rzędy wchodzą kolejno same, bo przewijanie
+   * dochodzi do nich po kolei, a w rzędzie każda następna kolumna rusza trochę później.
+   */
+  .tile {
+    --rise: var(--s-3);
+  }
+
+  .tile:nth-child(2n) {
+    --rise-delay: 20%;
+  }
+
+  /*
    * Znaki w pełnej czerni, bez przezroczystości i efektu po najechaniu. Pliki mają jeden
    * ciemny kolor (#231430); filtr sprowadza go do czerni bez edytowania plików.
    */
@@ -94,6 +106,18 @@ const items = clients.items.map(({ name, logo }) => ({ name, logo: logo ? getLog
     .clients {
       --frame-w: 9rem;
       grid-template-columns: repeat(3, var(--frame-w));
+    }
+
+    .tile:nth-child(3n + 1) {
+      --rise-delay: 0%;
+    }
+
+    .tile:nth-child(3n + 2) {
+      --rise-delay: 20%;
+    }
+
+    .tile:nth-child(3n) {
+      --rise-delay: 40%;
     }
   }
 

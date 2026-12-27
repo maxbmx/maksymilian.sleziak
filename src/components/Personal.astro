@@ -38,4 +38,95 @@ import { getImage } from "../lib/images";
     height: 12rem;
     height: round(nearest, calc(var(--frame-w) * 2 / 3), var(--module));
   }
+
+  /*
+   * Zdjęcie odsłania się od dołu skokami po jednej kratce 32 px; dolny rząd widać od razu.
+   * <picture> jest oknem, które wjeżdża od dołu ramki, a obraz przesuwa się w nim o tyle
+   * samo w przeciwną stronę, więc stoi w miejscu. Dzięki temu wystarcza sam transform
+   * (zob. .rise), bez clip-path, który wymagałby malowania przy przewijaniu.
+   * --steps = wysokość ramki w kratkach minus jeden, dla kolejnych szerokości kontenera.
+   */
+  @supports (animation-timeline: view()) {
+    @media screen and (prefers-reduced-motion: no-preference) {
+      .personal-photo {
+        --steps: 5;
+        --hidden: calc(100% - var(--module));
+
+        view-timeline: --photo block;
+      }
+
+      @container page (min-width: 22rem) {
+        .personal-photo {
+          --steps: 6;
+        }
+      }
+
+      @container page (min-width: 26rem) {
+        .personal-photo {
+          --steps: 7;
+        }
+      }
+
+      @container page (min-width: 28rem) {
+        .personal-photo {
+          --steps: 8;
+        }
+      }
+
+      @container page (min-width: 32rem) {
+        .personal-photo {
+          --steps: 9;
+        }
+      }
+
+      @container page (min-width: 48rem) {
+        .personal-photo {
+          --steps: 6;
+        }
+      }
+
+      @container page (min-width: 62rem) {
+        .personal-photo {
+          --steps: 8;
+        }
+      }
+
+      @container page (min-width: 74rem) {
+        .personal-photo {
+          --steps: 9;
+        }
+      }
+
+      .personal-photo :global(picture) {
+        display: block;
+        height: 100%;
+        overflow: hidden;
+      }
+
+      .personal-photo :global(picture),
+      .personal-photo :global(img) {
+        animation-name: photo-window;
+        animation-timing-function: steps(var(--steps));
+        animation-fill-mode: both;
+        animation-timeline: --photo;
+        animation-range: entry 30% contain 15%;
+      }
+
+      .personal-photo :global(img) {
+        animation-name: photo-still;
+      }
+    }
+  }
+
+  @keyframes photo-window {
+    from {
+      transform: translateY(var(--hidden));
+    }
+  }
+
+  @keyframes photo-still {
+    from {
+      transform: translateY(calc(var(--hidden) * -1));
+    }
+  }
 </style>

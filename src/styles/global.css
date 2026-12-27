@@ -449,6 +449,36 @@ a:hover {
   }
 }
 
+/* ---------- Wejście przy przewijaniu ---------- */
+
+/*
+ * .rise: element podnosi się o --rise i rozjaśnia, gdy wjeżdża na ekran od dołu.
+ * Sam CSS (scroll-driven animation), bez skryptu. Animujemy tylko transform i opacity:
+ * przeglądarka liczy je poza głównym wątkiem, bez ponownego układania i malowania strony.
+ * Każda animacja kończy się najpóźniej, gdy cały element jest na ekranie (entry 100%).
+ * --rise-delay (0–40%) opóźnia element względem sąsiadów. Bez obsługi w przeglądarce,
+ * przy ograniczonym ruchu i w druku element jest od razu widoczny.
+ * Zapis bez skrótu „animation” z tego samego powodu co w Motto.astro.
+ */
+@supports (animation-timeline: view()) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .rise {
+      animation-name: rise;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: entry var(--rise-delay, 0%) entry calc(60% + var(--rise-delay, 0%));
+    }
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise, var(--unit)));
+  }
+}
+
 /* ---------- Przyciski ---------- */
 
 /*

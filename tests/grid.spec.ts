@@ -91,6 +91,8 @@ function audit(page: Page, tolerance: number) {
 for (const width of widths) {
   test(`siatka 8/32 px – ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
+    // Układ w spoczynku: animacje wejścia chwilowo przesuwają elementy (transform).
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
     await settle(page);
 
