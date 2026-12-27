@@ -455,8 +455,9 @@ a:hover {
  * .rise: element podnosi się o --rise i rozjaśnia, gdy wjeżdża na ekran od dołu.
  * Sam CSS (scroll-driven animation), bez skryptu. Animujemy tylko transform i opacity:
  * przeglądarka liczy je poza głównym wątkiem, bez ponownego układania i malowania strony.
- * Każda animacja kończy się najpóźniej, gdy cały element jest na ekranie (entry 100%).
- * --rise-delay (0–40%) opóźnia element względem sąsiadów. Bez obsługi w przeglądarce,
+ * Ruch trwa przez dolną część ekranu, żeby było go widać, i kończy się, zanim element
+ * dojdzie do środka: najpóźniej po 42% drogi przez ekran (cover).
+ * --rise-delay (0–10%) opóźnia element względem sąsiadów. Bez obsługi w przeglądarce,
  * przy ograniczonym ruchu i w druku element jest od razu widoczny.
  * Zapis bez skrótu „animation” z tego samego powodu co w Motto.astro.
  */
@@ -467,7 +468,7 @@ a:hover {
       animation-timing-function: linear;
       animation-fill-mode: both;
       animation-timeline: view();
-      animation-range: entry var(--rise-delay, 0%) entry calc(60% + var(--rise-delay, 0%));
+      animation-range: cover var(--rise-delay, 0%) cover calc(32% + var(--rise-delay, 0%));
     }
   }
 }
@@ -475,7 +476,7 @@ a:hover {
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(var(--rise, var(--unit)));
+    transform: translateY(var(--rise, var(--s-6)));
   }
 }
 
