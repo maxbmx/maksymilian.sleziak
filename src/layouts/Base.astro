@@ -4,6 +4,7 @@ import { analytics, person, site } from "../content";
 import { buildSchema } from "../lib/schema";
 import snapScript from "../scripts/snap.js?raw";
 import trailsScript from "../scripts/trails.js?raw";
+import revealScript from "../scripts/reveal.js?raw";
 
 interface Props {
   title?: string;
@@ -30,6 +31,7 @@ const schema = buildSchema(ogImage);
 const inline = (script: string) => script.replace(/\/\*[\s\S]*?\*\//, "").trim();
 const snap = inline(snapScript);
 const trails = inline(trailsScript);
+const reveal = inline(revealScript);
 ---
 
 <!doctype html>
@@ -87,11 +89,12 @@ const trails = inline(trailsScript);
     </div>
     <!--
       Własne skrypty strony: snap dopasowuje wysokości bloków do siatki 32 px, trails rysuje linie
-      za kursorem. Wstawione w treść (bez osobnych plików); ich hashe są w public/_headers,
+      za kursorem, reveal uruchamia animacje wejścia. Wstawione w treść (bez osobnych plików); ich hashe są w public/_headers,
       pilnuje tego scripts/check-csp.mjs.
     -->
     <script is:inline set:html={snap} />
     <script is:inline set:html={trails} />
+    <script is:inline set:html={reveal} />
     <!--
       Cloudflare Web Analytics (bez cookies), tylko na produkcji. Adresy skryptu i zapytań
       są dopuszczone w CSP w public/_headers (script-src i connect-src).

@@ -67,42 +67,31 @@ import { numbers } from "../content";
 
   /*
    * Liczba wysuwa się od dołu zza krawędzi swojego wiersza, gdy pas wjeżdża na ekran.
-   * Obok siebie kolumny ruszają po kolei. Animowany jest tylko transform (zob. .rise).
+   * Obok siebie kolumny ruszają po kolei. Uruchamia to scripts/reveal.js (zob. .rise).
    */
-  @supports (animation-timeline: view()) {
-    @media screen and (prefers-reduced-motion: no-preference) {
-      .number {
-        view-timeline: --number block;
-      }
-
-      dd {
-        overflow: clip;
-      }
-
-      dd span {
-        display: block;
-        animation-name: number-reveal;
-        animation-timing-function: ease-out;
-        animation-fill-mode: both;
-        animation-timeline: --number;
-        animation-range: cover var(--delay, 8%) cover calc(24% + var(--delay, 8%));
-      }
-
-      @container page (min-width: 48rem) {
-        .number:nth-child(2) {
-          --delay: 13%;
-        }
-
-        .number:nth-child(3) {
-          --delay: 18%;
-        }
-      }
+  @media screen and (prefers-reduced-motion: no-preference) {
+    dd {
+      overflow: clip;
     }
-  }
 
-  @keyframes number-reveal {
-    from {
+    dd span {
+      display: block;
+      transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) var(--delay, 0.1s);
+    }
+
+    .number:global(.is-waiting) dd span {
       transform: translateY(100%);
+      transition: none;
+    }
+
+    @container page (min-width: 48rem) {
+      .number:nth-child(2) {
+        --delay: 0.25s;
+      }
+
+      .number:nth-child(3) {
+        --delay: 0.4s;
+      }
     }
   }
 </style>

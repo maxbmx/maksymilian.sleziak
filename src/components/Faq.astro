@@ -12,7 +12,7 @@ import T from "./T.astro";
         </h2>
         <ul class="faq" role="list">
           {faq.items.map((item) => (
-            <li>
+            <li class="rise">
               <details>
                 <summary>
                   <h3>
@@ -34,7 +34,7 @@ import T from "./T.astro";
 
 <style>
   /*
-   * Akordeon pytań w jednej kolumnie: natywne <details>, bez skryptu, domyślnie zwinięte.
+   * Akordeon pytań w jednej kolumnie: natywne <details>, domyślnie zwinięte.
    * Pozycje rozdzielają cienkie linie w kolorze podkreślenia linku (nad pierwszą i pod
    * ostatnią też). Linie to cienie wewnętrzne, nie obramowania, więc nie dokładają
    * 1 px do wysokości: pytanie ma kratkę odstępu nad i pod sobą, odpowiedź kratkę pod sobą,
@@ -107,6 +107,31 @@ import T from "./T.astro";
     max-width: max(var(--w-max-single), 66.667%);
     padding-bottom: var(--s-4);
     color: var(--c-muted);
+  }
+
+  /*
+   * Rozwijanie: odpowiedź płynnie zmienia wysokość i się rozjaśnia. Przeglądarka, która nie
+   * umie animować wysokości „auto”, otwiera ją od razu na pełną wysokość.
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    details {
+      interpolate-size: allow-keywords;
+    }
+
+    details::details-content {
+      block-size: 0;
+      overflow: clip;
+      opacity: 0;
+      transition:
+        block-size 0.35s ease,
+        opacity 0.35s ease,
+        content-visibility 0.35s allow-discrete;
+    }
+
+    details[open]::details-content {
+      block-size: auto;
+      opacity: 1;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {

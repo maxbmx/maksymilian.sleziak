@@ -127,7 +127,10 @@ test.describe("SEO i treść", () => {
       expect(clean(await items.nth(index).locator("h3").innerText())).toBe(item.question);
       // Odpowiedź jest zwinięta w <details>: rozwijamy ją kliknięciem pytania.
       await items.nth(index).locator("summary").click();
-      expect(clean(await items.nth(index).locator("p").innerText())).toBe(item.answer);
+      // Rozwijanie trwa chwilę, więc czekamy na widoczny tekst.
+      await expect
+        .poll(async () => clean(await items.nth(index).locator("p").innerText()))
+        .toBe(item.answer);
     }
 
     const raw = await page.locator('script[type="application/ld+json"]').textContent();

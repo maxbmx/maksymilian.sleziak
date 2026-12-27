@@ -1,5 +1,5 @@
 /*
- * Strona ma skrypty wstawione w treść (src/scripts/snap.js i trails.js). Polityka CSP
+ * Strona ma skrypty wstawione w treść (src/scripts: snap.js, trails.js, reveal.js). Polityka CSP
  * w public/_headers dopuszcza je po hashu. Ten skrypt sprawdza po buildzie, że hashe się zgadzają.
  * Poza nimi CSP dopuszcza tylko Cloudflare Web Analytics: skrypt z ANALYTICS_SCRIPT
  * i zapytania do ANALYTICS_CONNECT (włączane tokenem w src/content.ts).
