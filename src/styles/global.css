@@ -453,30 +453,24 @@ a:hover {
 
 /*
  * .rise: element podnosi się o --rise i rozjaśnia, gdy wjeżdża na ekran od dołu.
- * Sam CSS (scroll-driven animation), bez skryptu. Animujemy tylko transform i opacity:
- * przeglądarka liczy je poza głównym wątkiem, bez ponownego układania i malowania strony.
- * Ruch trwa przez dolną część ekranu, żeby było go widać, i kończy się, zanim element
- * dojdzie do środka: najpóźniej po 42% drogi przez ekran (cover).
- * --rise-delay (0–10%) opóźnia element względem sąsiadów. Bez obsługi w przeglądarce,
- * przy ograniczonym ruchu i w druku element jest od razu widoczny.
- * Zapis bez skrótu „animation” z tego samego powodu co w Motto.astro.
+ * Klasę is-waiting (stan ukryty) dodaje i zdejmuje scripts/reveal.js. Ruch to zwykłe przejście
+ * o stałym czasie, więc raz rozpoczęty zawsze dobiega do końca, niezależnie od przewijania.
+ * Animujemy tylko transform i opacity: przeglądarka liczy je poza głównym wątkiem.
+ * --rise-delay opóźnia element względem sąsiadów. Bez skryptu, przy ograniczonym ruchu
+ * i w druku element jest od razu widoczny.
  */
-@supports (animation-timeline: view()) {
-  @media screen and (prefers-reduced-motion: no-preference) {
-    .rise {
-      animation-name: rise;
-      animation-timing-function: linear;
-      animation-fill-mode: both;
-      animation-timeline: view();
-      animation-range: cover var(--rise-delay, 0%) cover calc(32% + var(--rise-delay, 0%));
-    }
+@media screen and (prefers-reduced-motion: no-preference) {
+  .rise {
+    transition:
+      opacity 0.7s ease-out,
+      transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition-delay: var(--rise-delay, 0s);
   }
-}
 
-@keyframes rise {
-  from {
+  .rise.is-waiting {
     opacity: 0;
     transform: translateY(var(--rise, var(--s-6)));
+    transition: none;
   }
 }
 

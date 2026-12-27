@@ -1,85 +1,122 @@
 import { expect, test, type Page } from "@playwright/test";
 
-// Wejście elementów przy przewijaniu (.rise w global.css, Numbers.astro, Personal.astro).
-const animated = ".tile, .area, .principles li, .number dd span, .personal-photo img";
+// Wejście elementów przy przewijaniu (scripts/reveal.js, .rise w global.css).
+const revealed = ".rise, .number, .personal-photo";
+const moving = ".rise, .number dd span, .personal-photo picture, .personal-photo img";
 
-// Ustawia dolną krawędź elementu na dole okna; extra przewija dalej o tyle pikseli.
-const bringIn = async (page: Page, selector: string, index: number, extra = 0) => {
-  await page
-    .locator(selector)
-    .nth(index)
-    .evaluate((el, more) => {
-      let top = 0;
-      for (let node = el as HTMLElement | null; node; node = node.offsetParent as HTMLElement)
-        top += node.offsetTop;
-      const bottom = top + (el as HTMLElement).offsetHeight;
-      window.scrollTo({ top: bottom - window.innerHeight + more, behavior: "instant" });
-    }, extra);
-  await page.evaluate(
-    () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
-  );
+const open = async (page: Page, width: number, reducedMotion: "reduce" | "no-preference") => {
+  await page.emulateMedia({ reducedMotion });
+  await page.setViewportSize({ width, height: 900 });
+  await page.goto("/");
 };
 
-const state = (page: Page, selector: string, index: number) =>
-  page
-    .locator(selector)
-    .nth(index)
-    .evaluate((el) => {
-      const { opacity, transform } = getComputedStyle(el);
-      const shift = transform === "none" ? 0 : new DOMMatrix(transform).m42;
-      return { opacity: Number(opacity), shift: Math.round(shift * 10) / 10 };
-    });
+// Elementy z choćby kawałkiem na ekranie, które nie są w pełni widoczne i na swoim miejscu.
+const unfinished = (page: Page) =>
+  page.evaluate(
+    ([boxes, parts]) =>
+      [...document.querySelectorAll<HTMLElement>(boxes!)]
+        .filter((box) => {
+          const { top, bottom } = box.getBoundingClientRect();
+          return bottom > 0 && top < window.innerHeight;
+        })
+        .flatMap((box) => [box, ...box.querySelectorAll<HTMLElement>("dd span, picture, img")])
+        .filter((el) => el.matches(parts!))
+        .filter((el) => {
+          const { opacity, transform } = getComputedStyle(el);
+          return opacity !== "1" || (transform !== "none" && !new DOMMatrix(transform).isIdentity);
+        })
+        .map((el) => `${el.tagName}.${el.className}`),
+    [revealed, moving],
+  );
 
 for (const width of [360, 768, 1280]) {
-  test(`${width} px: element jest w pełni widoczny, zanim dojdzie do środka ekranu`, async ({
-    page,
-  }) => {
-    await page.emulateMedia({ reducedMotion: "no-preference" });
-    await page.setViewportSize({ width, height: 900 });
-    await page.goto("/");
-    for (const selector of [".number", ".tile", ".area", ".principles li"]) {
-      const target = selector === ".number" ? ".number dd span" : selector;
-      const count = await page.locator(selector).count();
-      expect(count).toBeGreaterThan(0);
-      for (let i = 0; i < count; i++) {
-        // Dolna krawędź 42% wysokości okna (900 px) nad jego dołem.
-        await bringIn(page, selector, i, 379);
-        expect(await state(page, target, i), `${selector} ${i}`).toEqual({ opacity: 1, shift: 0 });
-      }
+  test(`${width} px: po zatrzymaniu przewijania nic nie zostaje w połowie`, async ({ page }) => {
+    test.setTimeout(90_000);
+    await open(page, width, "no-preference");
+    const height = await page.evaluate(() => document.documentElement.scrollHeight);
+    // Krok nie jest wielokrotnością siatki, więc zatrzymania wypadają w różnych miejscach.
+    for (let top = 0; top < height; top += 410) {
+      await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), top);
+      await expect
+        .poll(() => unfinished(page), { message: `przewinięcie ${top} px`, timeout: 3000 })
+        .toEqual([]);
     }
+    await expect(page.locator(".is-waiting")).toHaveCount(0);
   });
 
   test(`${width} px: zdjęcie odsłania się pełnymi kratkami i stoi w miejscu`, async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "no-preference" });
-    await page.setViewportSize({ width, height: 900 });
-    await page.goto("/");
-    const shifts = new Set<number>();
-    for (let extra = -200; extra <= 450; extra += 10) {
-      await bringIn(page, ".personal-photo", 0, extra);
-      const { shift } = await state(page, ".personal-photo picture", 0);
-      expect(shift % 32).toBe(0);
-      expect((await state(page, ".personal-photo img", 0)).shift + shift).toBe(0);
-      shifts.add(shift);
+    await open(page, width, "no-preference");
+    const frames = await page.locator(".personal-photo").evaluate(async (figure) => {
+      const shift = (el: Element) => {
+        const { transform } = getComputedStyle(el);
+        return transform === "none" ? 0 : Math.round(new DOMMatrix(transform).m42 * 10) / 10;
+      };
+      const picture = figure.querySelector("picture")!;
+      const img = figure.querySelector("img")!;
+      const seen: [number, number][] = [];
+      figure.scrollIntoView({ block: "center", behavior: "instant" });
+      const end = performance.now() + 1500;
+      while (performance.now() < end) {
+        seen.push([shift(picture), shift(img)]);
+        await new Promise(requestAnimationFrame);
+      }
+      return seen;
+    });
+    for (const [picture, img] of frames) {
+      expect(picture % 32).toBe(0);
+      expect(picture + img).toBe(0);
     }
-    const height = await page.locator(".personal-photo").evaluate((el) => el.clientHeight);
-    expect(shifts.size).toBe(height / 32);
-    expect(shifts).toContain(0);
+    expect(new Set(frames.map(([picture]) => picture)).size).toBeGreaterThan(3);
+    expect(frames.at(-1)).toEqual([0, 0]);
   });
 }
 
-test("elementy poniżej ekranu czekają na przewinięcie", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto("/");
-  expect(await state(page, ".tile", 0)).toEqual({ opacity: 0, shift: 64 });
-  expect(await state(page, ".area", 0)).toEqual({ opacity: 0, shift: 48 });
+test("elementy poniżej ekranu czekają, a po powrocie zostają widoczne", async ({ page }) => {
+  await open(page, 1280, "no-preference");
+  const area = page.locator(".area").first();
+  await expect(area).toHaveCSS("opacity", "0");
+  await area.evaluate((el) => el.scrollIntoView({ block: "end", behavior: "instant" }));
+  await expect(area).toHaveCSS("opacity", "1");
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await expect(area).toHaveCSS("opacity", "1");
+});
+
+test("FAQ: odpowiedź rozwija się płynnie do pełnej wysokości", async ({ page }) => {
+  await open(page, 1280, "no-preference");
+  const item = page.locator(".faq li").first();
+  await item.scrollIntoViewIfNeeded();
+  await expect.poll(() => unfinished(page)).toEqual([]);
+  const heights = await item.evaluate(async (el) => {
+    const seen = [el.getBoundingClientRect().height];
+    el.querySelector("summary")!.click();
+    const end = performance.now() + 700;
+    while (performance.now() < end) {
+      await new Promise(requestAnimationFrame);
+      seen.push(el.getBoundingClientRect().height);
+    }
+    return seen;
+  });
+  const [first, last] = [heights[0]!, heights.at(-1)!];
+  expect(last).toBeGreaterThan(first);
+  expect(last % 32).toBe(0);
+  expect(heights.some((height) => height > first && height < last)).toBe(true);
+  await expect(item.locator("p")).toBeVisible();
 });
 
 test("przy ograniczonym ruchu wszystko jest od razu widoczne", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
-  for (const el of await page.locator(animated).all()) {
-    await expect(el).toHaveCSS("animation-name", "none");
+  await open(page, 1280, "reduce");
+  await expect(page.locator(".is-waiting")).toHaveCount(0);
+  for (const el of await page.locator(moving).all()) {
     await expect(el).toHaveCSS("opacity", "1");
+    await expect(el).toHaveCSS("transform", "none");
   }
+});
+
+test("bez JavaScriptu wszystko jest od razu widoczne", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto("/");
+  await expect(page.locator(".rise").first()).toHaveCSS("opacity", "1");
+  await expect(page.locator(".faq li").first()).toHaveCSS("opacity", "1");
+  await context.close();
 });
